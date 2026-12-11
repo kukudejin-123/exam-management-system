@@ -230,11 +230,17 @@ public class ScoreService {
         List<MyScoreRow> result = new ArrayList<>();
         for (Score r : rows) {
             Exam exam = examMapper.selectById(r.getExamId());
+            // 及格与否按当前及格线现算：score.passed 是历史快照，可能为空或已过期
+            Integer passed = null;
+            if (r.getFinalScore() != null) {
+                passed = (exam == null || exam.getPassLine() == null
+                        || r.getFinalScore() >= exam.getPassLine()) ? 1 : 0;
+            }
             result.add(new MyScoreRow(
                     r.getExamId(),
                     exam == null ? null : exam.getName(),
                     exam == null ? null : exam.getStartAt(),
-                    r.getFinalScore(), r.getPassed(), r.getStatus()));
+                    r.getFinalScore(), passed, r.getStatus()));
         }
         return result;
     }
